@@ -1,0 +1,89 @@
+// What is on screen while training: the latest leaders, or one chosen replay.
+import { createWalker } from '../../game/walker.js';
+import { createWatcher } from '../../game/events.js';
+import { commentFor } from '../../game/commentary.js';
+import { createFlopRecorder } from '../flopRecorder.js';
+import { unpackFloats } from '../../storage/codec.js';
+import { makeRng } from '../../ai/rng.js';
+import { DT } from '../../physics/constants.js';
+
+const SHOW_SECONDS = 10; // how long each generation is watched
+const REPLAY_SECONDS = 20;
+
+export function createShow(app, design, terrain, { track, x, say }) {
+  const rng = makeRng(Date.now());
+  const record = createFlopRecorder(app, design, { track, x });
+  let pending = null;
+  let replayBrain = null;
+  let genomes = null;
+  let watched = [];
+  let age = 0;
+  let best = 0;
+
+  const show = { walkers: [] };
+
+  const spawn = (list) => {
+    watched = list.map((genome) => {
+      const walker = createWalker(design, genome, terrain, x);
+      return { walker, genome, watcher: createWatcher(walker.sim) };
+    });
+    show.walkers = watched.map((w) => w.walker);
+    age = 0;
+  };
+
+  const present = (result) => {
+    genomes = result.leaders;
+    spawn(genomes);
+    const type = result.best.score > best + 0.3 ? 'progress' : 'plateau';
+    best = Math.max(best, result.best.score);
+    say(commentFor({ type }, design.name, rng));
+  };
+
+  // A new generation has arrived. Returns nothing; it is shown when due.
+  show.offer = (result) => {
+    pending = result;
+    if (!genomes && !replayBrain) show.advance();
+  };
+  show.advance = () => {
+    if (!pending) return false;
+    present(pending);
+    pending = null;
+    return true;
+  };
+  show.replay = (packed) => {
+    replayBrain = packed ? unpackFloats(packed) : null;
+    if (replayBrain) spawn([replayBrain]);
+    else if (genomes) spawn(genomes);
+  };
+
+  const react = (entry) => {
+    entry.watcher.update(entry.walker.sim).forEach((event) => {
+      say(commentFor(event, design.name, rng));
+      if (event.type === 'faceplant') app.count('faceplants');
+      if (event.type === 'flip') app.count('flips');
+      if (event.type === 'backwards') app.count('backwards');
+      if (event.type === 'bigAir') app.count('bigAirs');
+      if (record(event, entry.genome, age)) app.sfx.play('flop');
+    });
+  };
+
+  // One physics step. Returns true when the next generation should be computed.
+  show.step = () => {
+    if (!watched.length) return false;
+    watched.forEach((entry) => {
+      entry.walker.step();
+      react(entry);
+    });
+    age += DT;
+    if (replayBrain) {
+      if (age >= REPLAY_SECONDS) spawn([replayBrain]);
+      return false;
+    }
+    if (age < SHOW_SECONDS) return false;
+    const moved = show.advance();
+    if (!moved) spawn(genomes);
+    return moved;
+  };
+
+  return show;
+}

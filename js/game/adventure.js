@@ -45,14 +45,16 @@ export function createRun(design, genome, world, { flag = 0 } = {}) {
     return moved < STUCK_DISTANCE ? giveUp('stuck') : [];
   };
 
-  run.step = () => {
+  // When not walking, the muscles relax and nothing counts against it.
+  run.step = (walking = true) => {
     if (run.done) return [];
-    control(run.sim, commands);
+    if (walking) control(run.sim, commands);
+    else for (let i = 0; i < commands.length; i++) commands[i] *= 0.9;
     stepSim(run.sim, commands);
     const { x, y } = centroid(run.sim);
     if (y > world.killY) return giveUp('fell');
     best = Math.max(best, x);
-    if (x < world.flags[run.flag]) return checkStuck();
+    if (x < world.flags[run.flag]) return walking ? checkStuck() : [];
     run.flag += 1;
     run.done = run.flag === world.flags.length;
     return run.done ? [{ type: 'flag', index: run.flag }, { type: 'goal' }] : [{ type: 'flag', index: run.flag }];

@@ -71,3 +71,10 @@ test('a Biscuit trained only on the flat track finishes the meadow', (t) => {
   t.diagnostic(`flags ${run.flag}/${meadow.flags.length} after ${(steps * DT).toFixed(0)} s, ${returns} returns`);
   assert.equal(run.done, true);
 });
+
+test('a creature told to stop is not treated as stuck', () => {
+  const run = createRun(PRESETS.biscuit, null, meadow);
+  const seen = [];
+  for (let i = 0; i < 20 / DT; i++) seen.push(...run.step(false).map((e) => e.type));
+  assert.deepEqual(seen, []);
+});

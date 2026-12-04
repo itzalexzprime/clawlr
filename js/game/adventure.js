@@ -1,0 +1,63 @@
+// One outing in a world: walk, collect flags, and be quietly put back if
+// the creature falls or stops getting anywhere. No timers, no fail screen.
+import { DT } from '../physics/constants.js';
+import { buildTerrain } from '../physics/terrain.js';
+import { centroid, createSim, step as stepSim } from '../physics/sim.js';
+import { createController } from '../ai/brain.js';
+
+const STUCK_SECONDS = 6;
+const STUCK_DISTANCE = 0.25;
+const RHYTHM_SHIFT = 0.13; // each retry starts at a different point of the rhythm
+
+export function createRun(design, genome, world, { flag = 0 } = {}) {
+  const terrain = buildTerrain(world.segments);
+  const run = { sim: null, flag, done: flag >= world.flags.length };
+  let control;
+  let commands;
+  let best;
+  let mark;
+  let timer;
+  let retries = 0;
+
+  const restart = () => {
+    const x = run.flag ? world.flags[run.flag - 1] : 0;
+    run.sim = createSim(design, { terrain, x });
+    run.sim.time = retries * RHYTHM_SHIFT;
+    control = genome ? createController(design, genome) : () => {};
+    commands = new Float64Array(run.sim.muscles.length);
+    best = x;
+    mark = x;
+    timer = 0;
+  };
+
+  const giveUp = (type) => {
+    retries += 1;
+    restart();
+    return [{ type }];
+  };
+
+  const checkStuck = () => {
+    timer += DT;
+    if (timer < STUCK_SECONDS) return [];
+    const moved = best - mark;
+    mark = best;
+    timer = 0;
+    return moved < STUCK_DISTANCE ? giveUp('stuck') : [];
+  };
+
+  run.step = () => {
+    if (run.done) return [];
+    control(run.sim, commands);
+    stepSim(run.sim, commands);
+    const { x, y } = centroid(run.sim);
+    if (y > world.killY) return giveUp('fell');
+    best = Math.max(best, x);
+    if (x < world.flags[run.flag]) return checkStuck();
+    run.flag += 1;
+    run.done = run.flag === world.flags.length;
+    return run.done ? [{ type: 'flag', index: run.flag }, { type: 'goal' }] : [{ type: 'flag', index: run.flag }];
+  };
+
+  restart();
+  return run;
+}

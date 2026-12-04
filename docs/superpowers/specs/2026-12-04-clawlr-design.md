@@ -104,7 +104,7 @@ Three presets: **Biscuit** (four legs), **Inchworm**, **Hopper**. Presets start 
   to the creature, ground contact, and a timing signal (sine and cosine); one hidden layer;
   one output per muscle.
 - Evolution: keep the best few, pick parents by small tournaments, copy with random changes.
-- Default population 60 on desktop, 30 on phone; each trial 12 simulated seconds **(my call)**.
+- Default population 60 on desktop, 30 on phone; each trial 20 simulated seconds **(my call; 12 s taught fragile gaits that fell over later)**.
 - Training track: flat with small bumps.
 - The Web Worker evaluates generations and sends back the best brain and statistics.
 - Editing a creature's body resets its brain, and the game asks first.

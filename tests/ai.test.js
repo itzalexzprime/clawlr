@@ -48,7 +48,7 @@ test('seeding from a brain keeps that brain first', () => {
 
 test('random brains score near zero on average', () => {
   for (const design of Object.values(PRESETS)) {
-    const scores = createPopulation(design, { size: 50, seed: 11 }).map((g) => evaluate(design, g, { terrain: track }).score);
+    const scores = createPopulation(design, { size: 50, seed: 11 }).map((g) => evaluate(design, g, { terrain: track, seconds: 12 }).score);
     assert.ok(mean(scores) < 0.5, `${design.name}: ${mean(scores)}`);
   }
 });

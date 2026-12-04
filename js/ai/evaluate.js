@@ -4,7 +4,7 @@ import { createSim, step } from '../physics/sim.js';
 import { createController } from './brain.js';
 import { createScorer } from './fitness.js';
 
-export const TRIAL_SECONDS = 12;
+export const TRIAL_SECONDS = 20; // shorter trials taught fragile routines that fell over later
 
 export function evaluate(design, genome, { terrain, seconds = TRIAL_SECONDS, x = 0 }) {
   const sim = createSim(design, { terrain, x });

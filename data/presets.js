@@ -8,7 +8,7 @@ const muscle = (a, b) => ({ a, b, kind: 'muscle' });
 const biscuit = {
   id: 'preset-biscuit', name: 'Biscuit', color: 0,
   joints: [
-    j(0, -0.55), j(0.7, -0.55), j(0.95, -0.82),
+    j(0, -0.55), j(0.7, -0.55), j(0.92, -0.66),
     j(-0.14, -0.28), j(-0.04, 0, 'claw'), j(0.16, -0.28), j(0.24, 0),
     j(0.56, -0.28), j(0.64, 0), j(0.86, -0.28), j(0.92, 0, 'claw'),
   ],
@@ -22,7 +22,7 @@ const biscuit = {
 };
 
 const inchworm = {
-  id: 'preset-inchworm', name: 'Inchworm', color: 2,
+  id: 'preset-inchworm', name: 'Inchworm', color: 1,
   joints: [j(0, 0), j(0.22, -0.3), j(0.55, -0.32), j(0.78, 0, 'claw'), j(0.94, -0.2)],
   links: [
     bone(0, 1), bone(1, 2), bone(2, 3), bone(2, 4),
@@ -31,7 +31,7 @@ const inchworm = {
 };
 
 const hopper = {
-  id: 'preset-hopper', name: 'Hopper', color: 3,
+  id: 'preset-hopper', name: 'Hopper', color: 2,
   joints: [j(0.22, -0.92), j(0.12, -0.6), j(0.45, -0.36), j(0.1, -0.04), j(0.52, 0, 'claw')],
   links: [
     bone(0, 1), bone(1, 2), bone(2, 3), bone(3, 4), bone(2, 4),

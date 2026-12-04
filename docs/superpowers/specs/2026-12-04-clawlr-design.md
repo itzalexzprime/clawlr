@@ -159,6 +159,8 @@ slightly in maths, a shared creature may not walk identically on another device.
 
 ### Sound
 Made with WebAudio, no audio files: footsteps, flag, unlock, achievement, flop. Mute button.
+Background music (added after release): "Rainy afternoon", soft chords, a gentle beat and rain
+hiss, with its own on/off switch.
 
 ## Code layout
 

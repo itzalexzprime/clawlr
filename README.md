@@ -43,6 +43,8 @@ you trust, and stop the server afterwards. The online version needs none of this
 
 Share a creature from the Zoo: *Share* gives a text code, and a friend pastes it into theirs.
 
+Music and sound effects start with your first tap, and each has its own switch on the home page.
+
 Progress is saved in your browser. Clearing site data erases it.
 
 ## Good to know

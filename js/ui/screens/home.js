@@ -60,6 +60,12 @@ export function home(host, app) {
     app.setSettings({ muted: app.sfx.muted });
     mute.textContent = app.sfx.muted ? 'Sound: off' : 'Sound: on';
   });
+  const musicLabel = () => (app.music.on ? 'Music: on' : 'Music: off');
+  const musicButton = button(musicLabel(), () => {
+    app.music.setOn(!app.music.on);
+    app.setSettings({ music: app.music.on });
+    musicButton.textContent = musicLabel();
+  });
   const view = frame(host, {
     title: 'Home',
     intro: 'Draw a creature. Teach it to walk. See what goes wrong.',
@@ -71,6 +77,7 @@ export function home(host, app) {
       button('Sandbox', () => app.go('sandbox')),
       button('Zoo', () => app.go('zoo')),
       button('Hall of Flops', () => app.go('flops')),
+      musicButton,
       mute,
     ],
   });

@@ -4,7 +4,7 @@ import { ACHIEVEMENTS, newAchievements } from '../game/achievements.js';
 import { rankFlops } from '../game/flops.js';
 import { reachFlag } from '../game/unlocks.js';
 
-export function createApp(host, { store, sfx, screens }) {
+export function createApp(host, { store, sfx, music, screens }) {
   let settings = { stats: {}, badges: [], ...store.loadSettings() };
   let progress = store.loadProgress();
   let creatures = [];
@@ -51,6 +51,7 @@ export function createApp(host, { store, sfx, screens }) {
   const app = {
     store,
     sfx,
+    music,
     get settings() { return settings; },
     get progress() { return progress; },
     get creatures() { return creatures; },

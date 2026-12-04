@@ -43,6 +43,7 @@ export function createSfx({ muted = false } = {}) {
   return {
     unlock,
     play,
+    get context() { return context; }, // shared with the music
     get muted() { return silent; },
     setMuted(value) { silent = value; },
   };

@@ -63,7 +63,7 @@ test('too few parts is an error that says what to add', () => {
 });
 
 test('going over a limit is an error', () => {
-  const many = build(Array.from({ length: 12 }, (_, i) => [i / 5, 0]), [[0, 1, 'muscle']]);
+  const many = build(Array.from({ length: 12 }, (_, i) => [i / 10, 0]), [[0, 1, 'muscle']]);
   assert.match(text(validate(many, limits).errors), /11 joints/);
   const balloon = addJoint(build([[0, 0], [1, 0]], [[0, 1, 'muscle']]), 2, 0, 'balloon');
   assert.match(text(validate(balloon, limits).errors), /Balloon/);

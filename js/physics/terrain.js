@@ -28,7 +28,8 @@ export function buildTerrain(segments) {
   // Where the centre of a circle of this radius rests at x (smallest y wins),
   // measured square to the surface. Null over a gap.
   const restingY = (x, radius) => query(x).reduce((best, s) => {
-    if (s.dx === 0 || x < Math.min(s.x1, s.x2) || x > Math.max(s.x1, s.x2)) return best;
+    // Only surfaces that face up can be rested on: not walls, not ceilings.
+    if (s.dx === 0 || s.ny > 0 || x < Math.min(s.x1, s.x2) || x > Math.max(s.x1, s.x2)) return best;
     const surface = s.y1 + (s.dy * (x - s.x1)) / s.dx;
     const y = surface - radius / Math.abs(s.ny);
     return best === null || y < best ? y : best;

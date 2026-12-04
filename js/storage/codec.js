@@ -22,12 +22,17 @@ export function unpackFloats(text) {
 
 export const newId = () => `c-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
 
+// Control characters and the invisible marks that reorder text.
+const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+
 export function cleanName(name) {
-  const text = [...String(name)].filter((c) => c >= ' ' && c !== '\u007f').join('').trim();
+  const text = String(name).replace(HIDDEN, '').trim();
   return [...text].slice(0, LIMITS.name).join('') || 'Nameless';
 }
 
-const fail = (message) => { throw new Error(message); };
+// Errors written for the player. Anything else is reported in general words.
+class CodeError extends Error {}
+const fail = (message) => { throw new CodeError(message); };
 const near = (v) => (Number.isFinite(v) && Math.abs(v) <= LIMITS.reach ? v : fail('A joint is in an impossible place.'));
 
 function readJoints(list) {
@@ -58,7 +63,12 @@ function readLinks(list, jointCount) {
 function readBrain(text, design) {
   if (!text) return null;
   if (typeof text !== 'string') fail('Brain data is damaged.');
-  const genome = unpackFloats(text);
+  let genome;
+  try {
+    genome = unpackFloats(text);
+  } catch {
+    fail('Brain data is damaged.');
+  }
   if (genome.length !== genomeSize(brainShape(design))) fail('The brain does not fit this body.');
   if (!genome.every((w) => Number.isFinite(w) && Math.abs(w) < 1000)) fail('Brain data is damaged.');
   return genome;
@@ -96,6 +106,6 @@ export function decodeCreature(text) {
     const design = { id: newId(), name: cleanName(raw.n), color, joints, links: readLinks(raw.l, joints.length) };
     return { ok: true, design, genome: readBrain(raw.w, design) };
   } catch (error) {
-    return { ok: false, error: error.message || 'The code could not be read.' };
+    return { ok: false, error: error instanceof CodeError ? error.message : 'The code could not be read.' };
   }
 }

@@ -3,7 +3,7 @@ import { button, el, frame, press, toast } from '../dom.js';
 import { createStage } from '../stage.js';
 import { boilFrame, drawCreature, drawFlag, drawPaper, drawTerrain } from '../draw.js';
 import { drawGraph } from '../graph.js';
-import { createTrainingSession } from './trainSession.js';
+import { createTrainingSession, historyFor } from './trainSession.js';
 import { createShow } from './trainShow.js';
 import { buildTerrain } from '../../physics/terrain.js';
 import { centroid } from '../../physics/sim.js';
@@ -90,10 +90,11 @@ export function train(host, app, params) {
 
   function refresh() {
     const now = session.record;
-    const last = now.history[now.history.length - 1];
+    const history = historyFor(now.history, world?.id ?? null);
+    const last = history[history.length - 1];
     title.textContent = `Generation ${now.generation}`;
     if (last) stats.textContent = `Best ${last.best.toFixed(1)} m. Typical ${last.mean.toFixed(1)} m.`;
-    drawGraph(graph, now.history);
+    drawGraph(graph, history);
     const chosen = replays.value;
     const where = (r) => WORLDS.find((w) => w.id === r.track)?.name;
     replays.replaceChildren(el('option', { value: '', text: 'Live' }),

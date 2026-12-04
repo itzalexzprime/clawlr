@@ -29,6 +29,7 @@ export function browserBackend() {
   };
   const db = {
     getAll: (table) => run(table, 'readonly', (s) => s.getAll()),
+    keys: (table) => run(table, 'readonly', (s) => s.getAllKeys()),
     put: (table, value) => run(table, 'readwrite', (s) => s.put(value)),
     remove: (table, id) => run(table, 'readwrite', (s) => s.delete(id)),
   };

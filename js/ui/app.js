@@ -11,6 +11,7 @@ export function createApp(host, { store, sfx, screens }) {
   let unmount = null;
   let params = {};
   let token = 0;
+  let filing = Promise.resolve(); // flops arriving together are filed in turn
 
   const warn = () => {
     if (store.ok || document.querySelector('.banner')) return;
@@ -36,6 +37,15 @@ export function createApp(host, { store, sfx, screens }) {
   const setStat = (name, value) => {
     setSettings({ stats: { ...settings.stats, [name]: value } });
     award();
+  };
+
+  const fileFlop = async (flop) => {
+    const list = await store.listFlops();
+    const next = rankFlops(list, flop);
+    if (next === list || !next.includes(flop)) return;
+    await Promise.all(list.filter((f) => !next.includes(f)).map((f) => store.deleteFlop(f.id)));
+    await store.saveFlop(flop);
+    warn();
   };
 
   const app = {
@@ -73,13 +83,9 @@ export function createApp(host, { store, sfx, screens }) {
       app.count('flags');
       return out.unlocked;
     },
-    async addFlop(flop) {
-      const list = await store.listFlops();
-      const next = rankFlops(list, flop);
-      if (next === list || !next.includes(flop)) return;
-      await Promise.all(list.filter((f) => !next.includes(f)).map((f) => store.deleteFlop(f.id)));
-      await store.saveFlop(flop);
-      warn();
+    addFlop(flop) {
+      filing = filing.then(() => fileFlop(flop)).catch(() => {});
+      return filing;
     },
     go(name, next = {}) {
       params = next;

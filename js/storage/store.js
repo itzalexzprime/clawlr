@@ -39,6 +39,7 @@ export function memoryBackend() {
   return {
     db: {
       getAll: async (table) => [...tables[table].values()],
+      keys: async (table) => [...tables[table].keys()],
       put: async (table, value) => { tables[table].set(value.id, value); },
       remove: async (table, id) => { tables[table].delete(id); },
     },
@@ -98,8 +99,13 @@ export function createStore({ db, local, persistent = true }) {
     saveSettings: (settings) => writeJson(SETTINGS_KEY, settings),
     listCreatures: () => list('creatures'),
     async saveCreature(record) {
-      const all = await list('creatures');
-      if (all.length >= MAX_CREATURES && !all.some((c) => c.id === record.id)) {
+      let ids = [];
+      try {
+        ids = await db.keys('creatures');
+      } catch {
+        failed(); // the save below will report it
+      }
+      if (ids.length >= MAX_CREATURES && !ids.includes(record.id)) {
         return { ok: false, error: `You already have ${MAX_CREATURES} creatures. Delete one first.` };
       }
       return attempt(() => db.put('creatures', { ...record, replays: thinReplays(record.replays), updated: Date.now() }));

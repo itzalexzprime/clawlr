@@ -3,7 +3,7 @@ import { button, el, frame, press, toast } from '../dom.js';
 import { createStage } from '../stage.js';
 import { boilFrame, drawCreature, drawPaper, drawTerrain, drawToy } from '../draw.js';
 import { genomeOf } from '../records.js';
-import { createSandbox, HALF_WIDTH, MAX_CREATURES, TOY_SHAPES } from '../../game/sandbox.js';
+import { createSandbox, MAX_CREATURES, TOY_SHAPES, YARD } from '../../game/sandbox.js';
 import { unpackFloats } from '../../storage/codec.js';
 import { GRAVITY } from '../../physics/constants.js';
 import { PRESETS } from '../../../data/presets.js';
@@ -87,11 +87,6 @@ export function sandbox(host, app) {
     },
   };
 
-  const yard = [
-    { x1: -HALF_WIDTH, y1: -8, x2: -HALF_WIDTH, y2: 0, surface: 'ground' },
-    { x1: -HALF_WIDTH, y1: 0, x2: HALF_WIDTH, y2: 0, surface: 'ground' },
-    { x1: HALF_WIDTH, y1: 0, x2: HALF_WIDTH, y2: -8, surface: 'ground' },
-  ];
   let stage = null;
   stage = createStage(view.canvas, {
     handlers,
@@ -99,7 +94,7 @@ export function sandbox(host, app) {
     draw: (g, camera, dt, time) => {
       camera.y = Math.min(camera.y, -0.3);
       drawPaper(g, camera);
-      drawTerrain(g, camera, [...yard, ...box.toys.flatMap((t) => (t.sim ? [] : TOY_SHAPES[t.type](t.x)))], boilFrame(time));
+      drawTerrain(g, camera, [...YARD, ...box.toys.flatMap((t) => (t.sim ? [] : TOY_SHAPES[t.type](t.x)))], boilFrame(time));
       box.toys.forEach((toy) => drawToy(g, camera, toy, time));
       box.creatures.forEach((c) => drawCreature(g, camera, c.design, c.sim, { boil: boilFrame(time) }));
     },

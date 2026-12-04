@@ -12,6 +12,22 @@ export const beginHere = (record) => (
   record.brain && !record.worldBrain ? { ...record, prevBrain: record.brain } : record
 );
 
+// The record after one more generation, scored on `track` (null: flat ground).
+export function learned(record, result, generation, track, x) {
+  const brain = packFloats(result.best.genome);
+  return {
+    ...record,
+    brain,
+    worldBrain: Boolean(track),
+    generation,
+    history: [...record.history, { best: result.best.score, mean: result.mean, track }].slice(-300),
+    replays: thinReplays([...record.replays, { gen: generation, score: result.best.score, brain, track, x }]),
+  };
+}
+
+// Distances from different ground cannot share one graph.
+export const historyFor = (history, track) => history.filter((h) => (h.track ?? null) === track);
+
 export function createTrainingSession(app, start, { segments, x, track }, { onGeneration, onError }) {
   const base = start.generation;
   let record = track ? beginHere(start) : start;
@@ -20,15 +36,7 @@ export function createTrainingSession(app, start, { segments, x, track }, { onGe
 
   const learn = (result) => {
     const generation = base + result.generation;
-    const brain = packFloats(result.best.genome);
-    record = {
-      ...record,
-      brain,
-      worldBrain: Boolean(track),
-      generation,
-      history: [...record.history, { best: result.best.score, mean: result.mean }].slice(-300),
-      replays: thinReplays([...record.replays, { gen: generation, score: result.best.score, brain, track, x }]),
-    };
+    record = learned(record, result, generation, track, x);
     app.save(record);
     app.count('generations');
     app.best('bestDistance', result.best.score);

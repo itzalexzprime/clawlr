@@ -7,17 +7,21 @@ import { createController } from '../ai/brain.js';
 export const MAX_CREATURES = 6;
 export const MAX_TOYS = 30;
 export const HALF_WIDTH = 10;
+export const YARD_HEIGHT = 4; // above any bounce, and only a short scroll away
 const BALL_RADIUS = 0.16;
 const GRAB_RANGE = 0.3;
 const FAN = { width: 2.5, height: 2 };
 
 const seg = (x1, y1, x2, y2, surface = 'ground') => ({ x1, y1, x2, y2, surface });
 
-const YARD = [
-  seg(-HALF_WIDTH, -8, -HALF_WIDTH, 0),
+// Walls, floor and a lid, so nothing can be thrown out for good. The lid is
+// listed right to left, which puts its solid side on top.
+export const YARD = Object.freeze([
+  seg(-HALF_WIDTH, -YARD_HEIGHT, -HALF_WIDTH, 0),
   seg(-HALF_WIDTH, 0, HALF_WIDTH, 0),
-  seg(HALF_WIDTH, 0, HALF_WIDTH, -8),
-];
+  seg(HALF_WIDTH, 0, HALF_WIDTH, -YARD_HEIGHT),
+  seg(HALF_WIDTH, -YARD_HEIGHT, -HALF_WIDTH, -YARD_HEIGHT),
+]);
 
 // The solid lines each kind of toy adds to the ground.
 export const TOY_SHAPES = {
@@ -63,7 +67,7 @@ export function createSandbox() {
     const toy = { id: nextId++, type, x: clampX(x), sim: null };
     if (type === 'ball') {
       toy.sim = createSim(ballDesign, { terrain, x: toy.x, gravity: box.gravity, radius: BALL_RADIUS });
-      toy.sim.y[0] = toy.sim.py[0] = Math.min(y, -BALL_RADIUS);
+      toy.sim.y[0] = toy.sim.py[0] = Math.max(BALL_RADIUS - YARD_HEIGHT, Math.min(y, -BALL_RADIUS));
     }
     box.toys = [...box.toys, toy];
     rebuild();
@@ -97,7 +101,7 @@ export function createSandbox() {
   box.dragTo = (handle, x, y) => {
     if (!handle) return;
     handle.x = Math.max(-HALF_WIDTH + 0.1, Math.min(HALF_WIDTH - 0.1, x));
-    handle.y = Math.min(y, -0.08);
+    handle.y = Math.max(0.1 - YARD_HEIGHT, Math.min(y, -0.08));
   };
   box.release = (handle) => { held = held.filter((h) => h !== handle); };
 

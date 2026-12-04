@@ -18,11 +18,12 @@ function nothingToTrain(host, app, record) {
   const text = record
     ? `${record.design.name} needs at least two joints and one muscle before it can learn.`
     : 'There is no creature yet. Draw one, or start from Biscuit.';
-  frame(host, {
+  const view = frame(host, {
     title: 'Training', onHome: () => app.go('home'), label: 'Empty training ground',
     tools: [button('Open the editor', () => app.go('editor', record ? { id: record.id } : { blank: true }), { class: 'primary' })],
     panel: [el('p', { text })],
-  }).root.classList.add('sheet-open');
+  });
+  view.setSheet(true);
   return () => {};
 }
 
@@ -74,7 +75,10 @@ export function train(host, app, params) {
     el('label', { htmlFor: 'replay', text: 'Replay a generation’s best' }), replays);
 
   const show = createShow(app, record.design, terrain, {
-    track: world ? world.id : null, x: startX, say: (text) => { quip.textContent = text; },
+    track: world ? world.id : null,
+    x: startX,
+    say: (text) => { quip.textContent = text; },
+    wantNext: () => session.wantNext(),
   });
 
   function refresh() {
@@ -103,9 +107,7 @@ export function train(host, app, params) {
   }
 
   const stage = createStage(view.canvas, {
-    update: () => {
-      if (show.step()) session.wantNext();
-    },
+    update: show.step,
     handlers: {
       drag: (p) => {
         if (follow) setFollow(false);

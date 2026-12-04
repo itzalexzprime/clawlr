@@ -48,7 +48,7 @@ export function sandbox(host, app) {
     el('label', { htmlFor: 'guest', text: 'Creature' }), picker,
     button('Drop it in', () => {
       drop(choices.find((c) => c.id === picker.value));
-      view.root.classList.remove('sheet-open');
+      view.setSheet(false);
     }, { class: 'primary' }),
     ...slider('gravity', 'Gravity', 0, 20, GRAVITY, box.setGravity),
     ...slider('wind', 'Fan wind', -25, 25, 10, box.setWind));

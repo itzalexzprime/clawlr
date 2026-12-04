@@ -25,10 +25,12 @@ export function press(buttons, active) {
 export function frame(host, { title, intro, onHome, tools = [], panel = [], label }) {
   const canvas = el('canvas', { role: 'img', 'aria-label': label });
   const hint = el('span');
-  const sheet = button('Details', () => {
-    const open = root.classList.toggle('sheet-open');
-    sheet.textContent = open ? 'Close' : 'Details';
-  }, { class: 'sheet-toggle' });
+  let sheetLabel = 'Details';
+  const setSheet = (open) => {
+    root.classList.toggle('sheet-open', open);
+    sheet.textContent = open ? 'Close' : sheetLabel;
+  };
+  const sheet = button(sheetLabel, () => setSheet(!root.classList.contains('sheet-open')), { class: 'sheet-toggle' });
   const brand = el('header', { class: 'brand' },
     el('h1', { text: 'Clawlr' }),
     el('h2', { text: title }),
@@ -40,7 +42,15 @@ export function frame(host, { title, intro, onHome, tools = [], panel = [], labe
   const root = el('main', { class: 'frame' }, brand, nav,
     el('section', { class: 'stage' }, canvas, el('div', { class: 'hint', 'aria-live': 'polite' }, hint)), side);
   host.replaceChildren(root);
-  return { root, canvas, nav, panel: side, say: (text) => { hint.textContent = text; } };
+  return {
+    root,
+    canvas,
+    nav,
+    panel: side,
+    setSheet,
+    nameSheet: (label) => { sheetLabel = label; sheet.textContent = label; },
+    say: (text) => { hint.textContent = text; },
+  };
 }
 
 let toastTimer;

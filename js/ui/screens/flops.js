@@ -34,7 +34,7 @@ export async function flops(host, app) {
   const buttons = list.map((flop) => button(`${flop.design.name}: ${TITLES[flop.type] || 'Mishap'}`, (event) => {
     press(buttons, event.currentTarget);
     view.say(flop.text);
-    view.root.classList.remove('sheet-open');
+    view.setSheet(false);
     start(flop);
   }));
   view.panel.append(
@@ -42,7 +42,7 @@ export async function flops(host, app) {
     list.length
       ? el('ul', { class: 'list' }, buttons.map((b) => el('li', {}, b)))
       : el('p', { text: 'Nothing yet. Train a creature and wait. It will not be long.' }));
-  view.root.querySelector('.sheet-toggle').textContent = 'Flops';
+  view.nameSheet('Flops');
   if (list.length) {
     start(list[0]);
     press(buttons, buttons[0]);

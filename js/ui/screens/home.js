@@ -74,7 +74,7 @@ export function home(host, app) {
       mute,
     ],
   });
-  view.root.querySelector('.sheet-toggle').textContent = 'My creatures';
+  view.nameSheet('My creatures');
 
   const terrain = buildTerrain(flatTrack(120, 0.025, 7));
   let walker;

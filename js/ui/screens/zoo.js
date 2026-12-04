@@ -7,7 +7,8 @@ import { createZoo, MAX_MEMBERS } from '../../game/zoo.js';
 import { decodeCreature, encodeCreature, packFloats } from '../../storage/codec.js';
 import { newRecord } from '../../storage/store.js';
 
-const WIDTH = 7;
+// A narrow screen gets a smaller pen, so the creatures stay big enough to see.
+const penWidth = () => (window.innerWidth < 600 ? 3.5 : 7);
 
 async function copy(box) {
   box.focus();
@@ -23,17 +24,21 @@ async function copy(box) {
 
 export function zoo(host, app) {
   const view = frame(host, { title: 'Zoo', onHome: () => app.go('home'), label: 'Your creatures wandering around' });
-  view.root.querySelector('.sheet-toggle').textContent = 'Keeper';
+  view.nameSheet('Keeper');
   const list = el('ul', { class: 'list' });
   const exportBox = el('textarea', { id: 'export', readOnly: true, hidden: true, 'aria-label': 'Creature code to share' });
   const copyButton = button('Copy code', () => copy(exportBox), { hidden: true });
   const importBox = el('textarea', { id: 'import', placeholder: 'Paste a friend’s code here', spellcheck: false });
-  let pen = createZoo([], { width: WIDTH });
+  let width = penWidth();
+  let pen = createZoo([], { width });
   let shown = [];
+  let framed = false;
 
   const rebuild = () => {
     shown = app.creatures.filter((c) => c.zoo).slice(0, MAX_MEMBERS);
-    pen = createZoo(shown.map((c) => ({ design: c.design, genome: genomeOf(c) })), { width: WIDTH });
+    width = penWidth();
+    framed = false;
+    pen = createZoo(shown.map((c) => ({ design: c.design, genome: genomeOf(c) })), { width });
     view.say(shown.length ? '' : 'The zoo is empty. Let someone in.');
   };
 
@@ -79,12 +84,11 @@ export function zoo(host, app) {
     el('label', { htmlFor: 'import', text: 'Import a creature' }), importBox,
     button('Let it in', bringIn, { class: 'primary' }));
 
-  let framed = false;
   const stage = createStage(view.canvas, {
     update: () => pen.step(),
     draw: (g, camera, dt, time) => {
       if (!framed) {
-        camera.scale = fitScale(camera.width, camera.height, WIDTH + 1.5, 2.4);
+        camera.scale = fitScale(camera.width, camera.height, width + 1.2, 2.4);
         camera.y = -0.7;
         framed = true;
       }

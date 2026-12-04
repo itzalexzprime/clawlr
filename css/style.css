@@ -71,7 +71,8 @@ dialog .row { margin-top: 14px; }
   .frame { grid-template: "brand" auto "stage" minmax(0, 1fr) "nav" auto / minmax(0, 1fr); }
   .brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 0; border-bottom: 2px solid #d6402b; }
   .brand h1 { font-size: 24px; }
-  .brand h2 { font-size: 16px; margin: 0; flex: 1; }
+  .brand h2 { font-size: 16px; margin: 0; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .brand button { flex: none; }
   .brand p { display: none; }
   .brand .home { margin: 0; }
   .brand .sheet-toggle { display: block; margin-left: auto; }
@@ -92,6 +93,12 @@ dialog .row { margin-top: 14px; }
   .nav { padding-left: 8px; }
   .panel { position: fixed; z-index: 10; top: 0; bottom: 0; right: 0; width: min(320px, 80vw); margin: 0; max-height: none; align-self: auto; border-radius: 14px 0 0 14px; transform: translateX(105%); visibility: hidden; transition: transform .2s, visibility .2s; }
   .frame.sheet-open .panel { transform: none; visibility: visible; }
+}
+
+@media (max-width: 380px) {
+  .brand { gap: 6px; }
+  .brand h1 { font-size: 20px; }
+  .brand button { padding: 8px 9px; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

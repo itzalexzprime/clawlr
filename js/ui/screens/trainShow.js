@@ -3,6 +3,7 @@ import { createWalker } from '../../game/walker.js';
 import { createWatcher } from '../../game/events.js';
 import { commentFor } from '../../game/commentary.js';
 import { createFlopRecorder } from '../flopRecorder.js';
+import { createFootsteps } from '../../audio/footsteps.js';
 import { unpackFloats } from '../../storage/codec.js';
 import { makeRng } from '../../ai/rng.js';
 import { DT } from '../../physics/constants.js';
@@ -10,7 +11,7 @@ import { DT } from '../../physics/constants.js';
 const SHOW_SECONDS = 10; // how long each generation is watched
 const REPLAY_SECONDS = 20;
 
-export function createShow(app, design, terrain, { track, x, say }) {
+export function createShow(app, design, terrain, { track, x, say, wantNext }) {
   const rng = makeRng(Date.now());
   const record = createFlopRecorder(app, design, { track, x });
   let pending = null;
@@ -19,6 +20,7 @@ export function createShow(app, design, terrain, { track, x, say }) {
   let watched = [];
   let age = 0;
   let best = 0;
+  const footsteps = createFootsteps((name) => app.sfx.play(name));
 
   const show = { walkers: [] };
 
@@ -37,17 +39,19 @@ export function createShow(app, design, terrain, { track, x, say }) {
     const type = result.best.score > best + 0.3 ? 'progress' : 'plateau';
     best = Math.max(best, result.best.score);
     say(commentFor({ type }, design.name, rng));
+    wantNext(); // compute the following generation while this one is watched
   };
 
-  // A new generation has arrived. Returns nothing; it is shown when due.
+  // A new generation has arrived; it is shown when the current one is done.
   show.offer = (result) => {
     pending = result;
-    if (!genomes && !replayBrain) show.advance();
+    if (!genomes && !replayBrain) advance();
   };
-  show.advance = () => {
+  const advance = () => {
     if (!pending) return false;
-    present(pending);
+    const next = pending;
     pending = null;
+    present(next);
     return true;
   };
   show.replay = (packed) => {
@@ -67,22 +71,20 @@ export function createShow(app, design, terrain, { track, x, say }) {
     });
   };
 
-  // One physics step. Returns true when the next generation should be computed.
+  // One physics step.
   show.step = () => {
-    if (!watched.length) return false;
+    if (!watched.length) return;
     watched.forEach((entry) => {
       entry.walker.step();
       react(entry);
     });
+    footsteps(watched[0].walker.sim);
     age += DT;
     if (replayBrain) {
       if (age >= REPLAY_SECONDS) spawn([replayBrain]);
-      return false;
+    } else if (age >= SHOW_SECONDS && !advance()) {
+      spawn(genomes);
     }
-    if (age < SHOW_SECONDS) return false;
-    const moved = show.advance();
-    if (!moved) spawn(genomes);
-    return moved;
   };
 
   return show;

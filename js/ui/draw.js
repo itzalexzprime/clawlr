@@ -120,7 +120,7 @@ export function drawCreature(g, camera, design, points, { alpha = 1, boil = 0, f
   design.links.forEach((l, i) => {
     const a = at[l.a];
     const b = at[l.b];
-    if (l.kind === 'muscle') { spring(g, a.x, a.y, b.x, b.y, Math.max(1.2, r * 0.18), r * 0.4); return; }
+    if (l.kind === 'muscle') { spring(g, a.x, a.y, b.x, b.y, Math.max(1, r * 0.13), Math.min(3.5, r * 0.22)); return; }
     line(g, a.x, a.y, b.x, b.y, Math.max(2.5, r * 0.62), color);
     line(g, a.x + noise(i + boil) * 3, a.y, b.x, b.y + noise(i + 9 + boil) * 3, Math.max(1, r * 0.24), color);
   });

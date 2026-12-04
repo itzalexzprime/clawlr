@@ -4,6 +4,7 @@ import { createStage } from '../stage.js';
 import { boilFrame, drawCreature, drawFlag, drawPaper, drawTerrain } from '../draw.js';
 import { genomeOf } from '../records.js';
 import { createFlopRecorder } from '../flopRecorder.js';
+import { createFootsteps } from '../../audio/footsteps.js';
 import { createRun } from '../../game/adventure.js';
 import { createWatcher } from '../../game/events.js';
 import { commentFor } from '../../game/commentary.js';
@@ -37,6 +38,7 @@ export function adventure(host, app, params) {
   let walking = false;
   let age = 0;
   const rng = makeRng(Date.now());
+  const footsteps = createFootsteps(app.sfx.play);
 
   const worldButtons = WORLDS.map((w) => button(w.name, () => enter(w)));
   const go = button('Go', () => setWalking(true), { class: 'primary' });
@@ -139,6 +141,7 @@ export function adventure(host, app, params) {
       }
     });
     if (!walking) return;
+    footsteps(run.sim);
     view.say('');
     watcher.update(run.sim).forEach((event) => {
       if (event.type === 'stuck') return;

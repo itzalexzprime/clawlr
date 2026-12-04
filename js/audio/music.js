@@ -4,7 +4,7 @@ import { barEvents, BEATS_PER_BAR, SECONDS_PER_BEAT } from './score.js';
 import { createBand } from './band.js';
 
 const LOOKAHEAD = 0.5; // seconds
-const VOLUME = 0.75;
+const VOLUME = 1.1;
 
 export function createMusic({ getContext, makeBand = createBand, isHidden = () => document.hidden, on = true }) {
   let enabled = on;

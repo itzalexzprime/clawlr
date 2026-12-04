@@ -1,0 +1,95 @@
+/* 1 Notebook: index tabs down the left margin, a taped-in note on the right. */
+[data-theme="notebook"].frame {
+  --bg: #eef4e6; --ink: #1f2a4a; --body: 'Shantell Sans', cursive; --display: 'Shantell Sans', cursive;
+  --display-weight: 800; --graph-a: #d6402b; --graph-b: #1f3a93;
+  grid-template: "brand stage panel" auto "nav stage panel" 1fr / 210px 1fr 250px;
+  background-image: linear-gradient(90deg, transparent 209px, #d6402b 209px, #d6402b 211px, transparent 211px);
+}
+[data-theme="notebook"] .brand { padding: 20px 16px; }
+[data-theme="notebook"] .brand h1 { color: #1f3a93; transform: rotate(-3deg); transform-origin: left; }
+[data-theme="notebook"] .nav { flex-direction: column; padding: 8px 0 8px 16px; overflow: auto; }
+[data-theme="notebook"] .nav button { text-align: left; background: transparent; border: 0; border-bottom: 2px solid rgba(31,42,74,.25); }
+[data-theme="notebook"] .nav button.primary { background: #ffe27a; border-color: var(--ink); }
+[data-theme="notebook"] .panel { margin: 14px; padding: 16px; background: #fffdf2; border: 2px solid var(--ink); border-radius: 3px 14px 4px 10px; box-shadow: 4px 4px 0 rgba(31,42,74,.18); align-self: start; max-height: calc(100% - 28px); }
+[data-theme="notebook"] .panel button { background: #fffdf2; border: 2px solid var(--ink); border-radius: 12px 4px 10px 5px; }
+[data-theme="notebook"] .panel button.primary { background: #ffe27a; }
+[data-theme="notebook"] .quip { color: #b3301c; }
+
+/* 2 Clay: the world fills the screen, a toy tray of chunky buttons sits below. */
+[data-theme="clay"].frame {
+  --bg: #3b2250; --ink: #3b2250; --body: 'Nunito', sans-serif; --display: 'Lilita One', sans-serif;
+  --graph-a: #f26b5b; --graph-b: #4fae52;
+  grid-template: "brand panel" auto "stage panel" 1fr "nav nav" auto / 1fr 270px;
+  border-radius: 28px;
+}
+[data-theme="clay"] .brand { display: flex; align-items: center; gap: 18px; padding: 14px 22px; color: #fff; }
+[data-theme="clay"] .brand h1 { color: #ffd35c; text-shadow: 0 4px 0 #b9483f; }
+[data-theme="clay"] .brand p { margin: 0; }
+[data-theme="clay"] .stage { margin-left: 14px; border-radius: 22px; }
+[data-theme="clay"] .panel { margin: 14px; padding: 18px; background: #fff4dd; border-radius: 22px; }
+[data-theme="clay"] .nav { flex-wrap: wrap; justify-content: center; padding: 14px 14px 20px; }
+[data-theme="clay"] button { background: #fff4dd; border: 0; border-radius: 16px; box-shadow: 0 5px 0 #c9a97a, inset 0 2px 0 #fff; }
+[data-theme="clay"] .panel button { background: #fff; }
+[data-theme="clay"] button.primary, [data-theme="clay"] .panel button.primary { background: #ffd35c; box-shadow: 0 5px 0 #c98f12, inset 0 2px 0 #fff6; }
+[data-theme="clay"] button:active { transform: translateY(4px); box-shadow: 0 1px 0 #c9a97a; }
+[data-theme="clay"] input { border-radius: 12px; }
+
+/* 3 Terrarium: the tank is the whole screen, controls rest on frosted glass. */
+[data-theme="tank"].frame {
+  --bg: #0f3438; --ink: #e8f3e6; --body: 'Karla', sans-serif; --display: 'Young Serif', serif;
+  --graph-a: #f2c14e; --graph-b: #c96f9b;
+  display: block; position: relative; border-radius: 14px; border: 10px solid #6b4a32;
+}
+[data-theme="tank"] .stage { position: absolute; inset: 0; }
+[data-theme="tank"] .brand { position: absolute; z-index: 1; top: 22px; left: 44px; }
+[data-theme="tank"] .brand h1 { color: #f2c14e; }
+[data-theme="tank"] .panel { position: absolute; z-index: 1; top: 18px; right: 18px; width: 260px; max-height: calc(100% - 100px); padding: 16px; background: rgba(8,34,36,.68); backdrop-filter: blur(8px); border: 1px solid rgba(232,243,230,.2); border-radius: 18px 18px 4px 18px; }
+[data-theme="tank"] .nav { position: absolute; z-index: 1; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: 96%; flex-wrap: wrap; justify-content: center; padding: 6px; background: rgba(8,34,36,.72); backdrop-filter: blur(8px); border-radius: 40px; }
+[data-theme="tank"] button { background: transparent; border: 1px solid transparent; border-radius: 30px; }
+[data-theme="tank"] .panel button { border-color: rgba(232,243,230,.35); }
+[data-theme="tank"] button.primary, [data-theme="tank"] .panel button.primary { background: #f2c14e; border-color: #f2c14e; color: #14302c; }
+[data-theme="tank"] button:hover:not(.primary) { background: rgba(232,243,230,.14); }
+[data-theme="tank"] input { border: 1px solid rgba(232,243,230,.4); border-radius: 10px; }
+[data-theme="tank"] .quip { color: #f6d98f; font-family: var(--display); }
+
+/* 4 Blueprint: toolbar on top, a drafting title block on the right. */
+[data-theme="blueprint"].frame {
+  --bg: #163f85; --ink: #f4f8ff; --body: 'Barlow', sans-serif; --display: 'Barlow Condensed', sans-serif;
+  --display-weight: 700; --graph-a: #ffb000; --graph-b: #bcd0f5;
+  grid-template: "brand brand panel" auto "nav stage panel" 1fr / 170px 1fr 260px;
+  gap: 2px; padding: 8px; border: 1px solid #bcd0f5;
+}
+.frame[data-theme="blueprint"] > * { outline: 1px solid rgba(244,248,255,.55); }
+[data-theme="blueprint"] .brand { display: flex; align-items: baseline; gap: 14px; padding: 8px 16px; }
+[data-theme="blueprint"] .brand p { margin: 0; color: #bcd0f5; }
+[data-theme="blueprint"] .nav { flex-direction: column; padding: 10px; overflow: auto; }
+[data-theme="blueprint"] .panel { padding: 16px; }
+[data-theme="blueprint"] button { background: transparent; border: 1px solid #f4f8ff; border-radius: 0; text-align: left; }
+[data-theme="blueprint"] button:hover { background: rgba(255,255,255,.12); }
+[data-theme="blueprint"] button.primary { background: #ffb000; border-color: #ffb000; color: #10295c; }
+[data-theme="blueprint"] input { border-width: 1px; }
+[data-theme="blueprint"] .quip { color: #ffd37a; }
+
+/* 5 Print shop: a poster masthead, buttons as a strip of ink blocks. */
+[data-theme="riso"].frame {
+  --bg: #f6f4ee; --ink: #1b1b3a; --body: 'Space Grotesk', sans-serif; --display: 'Dela Gothic One', sans-serif;
+  --graph-a: #ff48b0; --graph-b: #0078bf;
+  grid-template: "brand brand" auto "nav nav" auto "stage panel" 1fr / 1fr 270px;
+  border: 4px solid var(--ink);
+}
+[data-theme="riso"] .brand { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 10px 20px 8px; background: #ff48b0; }
+[data-theme="riso"] .brand h1 { font-size: clamp(46px, 7vw, 88px); text-shadow: 5px 4px 0 #0078bf; color: #f6f4ee; }
+[data-theme="riso"] .brand p { font-weight: 700; text-align: right; }
+[data-theme="riso"] .nav { gap: 0; border-block: 4px solid var(--ink); flex-wrap: wrap; }
+[data-theme="riso"] .nav button { flex: 1 0 auto; background: #f6f4ee; border: 0; border-right: 3px solid var(--ink); padding: 12px; }
+[data-theme="riso"] .nav button:hover { background: #ffe800; }
+[data-theme="riso"] .nav button.primary { background: #0078bf; color: #fff; }
+[data-theme="riso"] .panel { padding: 18px; border-left: 4px solid var(--ink); }
+[data-theme="riso"] .panel button { background: #fff; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+[data-theme="riso"] .panel button.primary { background: #ffe800; }
+[data-theme="riso"] .swatches button { box-shadow: none; }
+[data-theme="riso"] .panel .swatches button { background: var(--c); box-shadow: none; }
+[data-theme="riso"] .quip { background: #ffe800; padding: 8px 10px; font-weight: 700; }
+
+/* Swatches keep their colour in every look. */
+.frame[data-theme] .panel .swatches button { background: var(--c); }

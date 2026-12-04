@@ -1,0 +1,45 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; font: 15px/1.45 system-ui, sans-serif; background: #d9d9de; color: #16161c; }
+
+.switcher { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 8px 12px; background: #fff; }
+.group { display: flex; flex-wrap: wrap; gap: 4px; }
+.switcher button { font: inherit; padding: 5px 11px; border: 1px solid #b8b8c2; border-radius: 6px; background: #fff; color: inherit; cursor: pointer; }
+.switcher button[aria-pressed="true"] { background: #16161c; border-color: #16161c; color: #fff; }
+.note { color: #55555f; font-size: 13px; }
+:focus-visible { outline: 3px solid #ff8a00; outline-offset: 2px; }
+
+#root { flex: 1; min-height: 0; padding: 12px; overflow: auto; }
+
+/* Every look shares these five regions and rearranges them in themes.css. */
+.frame { display: grid; height: 100%; min-height: 520px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--body); }
+.brand { grid-area: brand; }
+.nav { grid-area: nav; display: flex; gap: 8px; }
+.stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel { grid-area: panel; display: flex; flex-direction: column; align-items: stretch; gap: 10px; overflow: auto; min-height: 0; }
+.brand h1 { font-family: var(--display); font-weight: var(--display-weight, 400); font-size: 46px; line-height: 1; }
+.brand p { margin-top: 6px; max-width: 34ch; }
+.panel h2 { font-family: var(--display); font-weight: var(--display-weight, 400); font-size: 22px; line-height: 1.15; }
+.frame button, .frame input { font: inherit; color: inherit; }
+.frame button { cursor: pointer; font-weight: 600; padding: 8px 14px; flex: none; }
+.frame label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.frame input { flex: 1; min-width: 0; padding: 6px 10px; border: 2px solid var(--ink); background: transparent; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+.row button { padding: 5px 10px; }
+.swatches { display: flex; gap: 8px; }
+.frame .swatches button { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--ink); background: var(--c); }
+.panel canvas { width: 100%; height: 84px; flex: none; }
+
+.wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.wall a { display: block; text-decoration: none; color: inherit; background: #fff; }
+.wall canvas { display: block; width: 100%; height: 260px; }
+.wall span { display: block; padding: 8px 12px; font-weight: 600; }
+
+@media (max-width: 760px) {
+  .frame[data-theme] { display: flex; flex-direction: column; height: auto; padding: 12px; gap: 10px; }
+  .frame[data-theme] .stage { height: 300px; flex: none; }
+  .frame[data-theme] .nav { flex-direction: row; flex-wrap: wrap; position: static; transform: none; }
+  .frame[data-theme] .panel { position: static; width: auto; }
+  .frame[data-theme] .brand { position: static; }
+}

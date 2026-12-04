@@ -1,10 +1,11 @@
 // Joint (circle) against terrain (segments), plus Coulomb friction.
-import { BOUNCE, DT, FRICTION, GRAVITY, JOINT_RADIUS } from './constants.js';
+import { BOUNCE, DT, FRICTION, GRAVITY } from './constants.js';
 
 const MAX_DEPTH = 0.25; // deeper than this is "the other side", not a hit
 
 // Pushes joint i out of one segment. Returns nothing; records the contact.
 function pushOut(sim, i, s) {
+  const radius = sim.radius;
   const x = sim.x[i];
   const y = sim.y[i];
   const t = ((x - s.x1) * s.dx + (y - s.y1) * s.dy) / s.len2;
@@ -13,16 +14,16 @@ function pushOut(sim, i, s) {
   let ny = s.ny;
   let depth;
   if (t > 0 && t < 1) {
-    if (side >= JOINT_RADIUS || side < -MAX_DEPTH) return;
-    depth = JOINT_RADIUS - side;
+    if (side >= radius || side < -MAX_DEPTH) return;
+    depth = radius - side;
   } else {
     const cx = t <= 0 ? s.x1 : s.x1 + s.dx;
     const cy = t <= 0 ? s.y1 : s.y1 + s.dy;
     const d = Math.hypot(x - cx, y - cy);
-    if (side < 0 || d >= JOINT_RADIUS || d < 1e-9) return;
+    if (side < 0 || d >= radius || d < 1e-9) return;
     nx = (x - cx) / d;
     ny = (y - cy) / d;
-    depth = JOINT_RADIUS - d;
+    depth = radius - d;
   }
   if (!sim.contact[i]) {
     sim.contact[i] = 1;

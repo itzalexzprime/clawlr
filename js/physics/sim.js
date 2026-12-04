@@ -21,7 +21,7 @@ function place(sim, design, x) {
   });
 }
 
-export function createSim(design, { terrain, x = 0, gravity = GRAVITY, wind = 0 }) {
+export function createSim(design, { terrain, x = 0, gravity = GRAVITY, wind = 0, radius = JOINT_RADIUS }) {
   const n = design.joints.length;
   const links = design.links.map((l) => {
     const a = design.joints[l.a];
@@ -42,7 +42,7 @@ export function createSim(design, { terrain, x = 0, gravity = GRAVITY, wind = 0 
     surface: new Array(n).fill('ground'),
     bones: links.filter((l) => l.kind === 'bone'),
     muscles: links.filter((l) => l.kind === 'muscle'),
-    time: 0, terrain, gravity, wind, mirrored: false,
+    time: 0, terrain, gravity, wind, radius, mirrored: false,
   };
   place(sim, design, x);
   return sim;

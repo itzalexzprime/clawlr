@@ -4,9 +4,11 @@ import { createStage } from '../ui/stage.js';
 import { BODY_COLORS, COLOR_NAMES, drawCreature, drawPaper, drawTerrain } from '../ui/draw.js';
 import { limitsFor } from '../game/unlocks.js';
 import { cleanName, newId } from '../storage/codec.js';
-import { newRecord, sameBody } from '../storage/store.js';
+import { newRecord, sameBody, updateRecord } from '../storage/store.js';
 import { PRESETS } from '../../data/presets.js';
-import { addJoint, connect, createHistory, emptyDesign, moveJoint, removeJoint, removeLink, toggleClaw, validate } from './model.js';
+import { addJoint, connect, createDrafts, createHistory, emptyDesign, moveJoint, removeJoint, removeLink, toggleClaw, validate } from './model.js';
+
+const drafts = createDrafts();
 
 const GROUND = [{ x1: -30, y1: 0, x2: 30, y2: 0, surface: 'ground' }];
 const HINTS = {
@@ -66,6 +68,13 @@ export function editor(host, app, params) {
   let record = existing;
   let history = createHistory(existing ? existing.design : emptyDesign());
   let saved = history.present;
+  const key = existing?.id || 'new';
+  const draft = drafts.take(key);
+  if (draft) {
+    history = draft.history;
+    saved = draft.saved;
+  }
+  const dirty = () => history.present !== saved && history.present.joints.length > 0;
   let preview = null; // design while a joint is being dragged
   let tool = 'Joint';
   let selected = null;
@@ -76,7 +85,8 @@ export function editor(host, app, params) {
   const undo = button('Undo', () => { history = history.undo(); selected = null; refresh(); });
 
   const leave = async () => {
-    if (history.present !== saved && history.present.joints.length && !(await ask('Leave without saving?', 'Leave'))) return;
+    if (dirty() && !(await ask('Leave without saving?', 'Leave'))) return;
+    saved = history.present; // deliberately thrown away: keep no draft
     app.go('home');
   };
   const view = frame(host, { title: 'Editor', onHome: leave, tools: [...toolButtons, undo], label: 'Creature drawing area' });
@@ -105,7 +115,7 @@ export function editor(host, app, params) {
     refresh();
   }
   async function load(design) {
-    if (history.present !== saved && history.present.joints.length && !(await ask('Replace the unsaved drawing?', 'Replace'))) return;
+    if (dirty() && !(await ask('Replace the unsaved drawing?', 'Replace'))) return;
     record = null;
     history = createHistory(design);
     saved = null;
@@ -132,8 +142,7 @@ export function editor(host, app, params) {
     if (!design.joints.length) { toast('Place a joint first.'); return; }
     const changed = record && !sameBody(record.design, design);
     if (changed && record.brain && !(await ask(`Changing the body wipes what ${design.name} learned. Continue?`, 'Change it'))) return;
-    let next = record ? { ...record, design } : newRecord(design);
-    if (changed) next = { ...next, brain: null, prevBrain: null, replays: [], history: [], generation: 0, imported: false };
+    const next = record ? updateRecord(record, design) : newRecord(design);
     if (!(await app.save(next))) return;
     record = next;
     saved = design;
@@ -204,8 +213,14 @@ export function editor(host, app, params) {
     if (xs.length) stage.camera.x = (Math.min(...xs) + Math.max(...xs)) / 2;
   };
 
+  const warnUnload = (event) => { if (dirty()) event.preventDefault(); };
+  window.addEventListener('beforeunload', warnUnload);
   choose('Joint');
   refresh();
   requestAnimationFrame(() => requestAnimationFrame(frameDesign));
-  return () => stage.destroy();
+  return () => {
+    if (dirty()) drafts.keep(key, { history, saved });
+    window.removeEventListener('beforeunload', warnUnload);
+    stage.destroy();
+  };
 }

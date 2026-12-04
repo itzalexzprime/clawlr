@@ -11,7 +11,10 @@ const RHYTHM_SHIFT = 0.13; // each retry starts at a different point of the rhyt
 
 export function createRun(design, genome, world, { flag = 0 } = {}) {
   const terrain = buildTerrain(world.segments);
-  const run = { sim: null, flag, done: flag >= world.flags.length };
+  // `age` and `replayable` let a Hall of Flops replay match what happened: it
+  // holds only for one unbroken walk from the starting flag.
+  const run = { sim: null, flag, done: flag >= world.flags.length, age: 0, replayable: true };
+  let walked = false;
   let control;
   let commands;
   let best;
@@ -31,6 +34,7 @@ export function createRun(design, genome, world, { flag = 0 } = {}) {
   };
 
   const giveUp = (type) => {
+    run.replayable = false;
     retries += 1;
     restart();
     return [{ type }];
@@ -47,7 +51,14 @@ export function createRun(design, genome, world, { flag = 0 } = {}) {
 
   // When not walking, the muscles relax and nothing counts against it.
   run.step = (walking = true) => {
-    if (run.done) return [];
+    // Before the first Go the creature simply waits, exactly as a replay starts.
+    if (run.done || (!walking && !walked)) return [];
+    if (walking) {
+      walked = true;
+      run.age += run.replayable ? DT : 0;
+    } else {
+      run.replayable = false;
+    }
     if (walking) control(run.sim, commands);
     else for (let i = 0; i < commands.length; i++) commands[i] *= 0.9;
     stepSim(run.sim, commands);

@@ -15,6 +15,13 @@
 <body>
   <div id="app"><p class="boot">Sharpening pencils…</p></div>
   <noscript>Clawlr needs JavaScript.</noscript>
-  <script type="module" src="./js/main.js"></script>
+  <script>
+    // If any part of the game fails to arrive, say so instead of waiting forever.
+    function loadFailed() {
+      var boot = document.querySelector('.boot');
+      if (boot) boot.textContent = 'Part of the game did not load. Check your connection and reload the page.';
+    }
+  </script>
+  <script type="module" src="./js/main.js" onerror="loadFailed()"></script>
 </body>
 </html>

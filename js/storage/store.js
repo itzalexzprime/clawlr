@@ -17,6 +17,13 @@ export function sameBody(a, b) {
   return body(a) === body(b);
 }
 
+// The record after its drawing changes. A new body forgets what it learned,
+// and a visitor stays a visitor however it is edited.
+export function updateRecord(record, design) {
+  if (sameBody(record.design, design)) return { ...record, design };
+  return { ...record, design, brain: null, prevBrain: null, worldBrain: false, replays: [], history: [], generation: 0 };
+}
+
 // Keeps the first, the newest ten, and an even spread of the rest.
 export function thinReplays(replays, max = MAX_REPLAYS) {
   if (replays.length <= max) return replays;
@@ -45,8 +52,8 @@ export function memoryBackend() {
 const validProgress = (p) => p && typeof p.flags === 'object' && p.flags
   && Object.values(p.flags).every((n) => Number.isInteger(n) && n >= 0 && n <= 3);
 
-export function createStore({ db, local }) {
-  const store = { ok: true };
+export function createStore({ db, local, persistent = true }) {
+  const store = { ok: persistent };
   const failed = () => { store.ok = false; };
 
   const readJson = (key, fallback, valid) => {

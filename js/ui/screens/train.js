@@ -9,7 +9,7 @@ import { buildTerrain } from '../../physics/terrain.js';
 import { centroid } from '../../physics/sim.js';
 import { validate } from '../../editor/model.js';
 import { limitsFor } from '../../game/unlocks.js';
-import { TRAINING_TRACK } from '../../../data/track.js';
+import { segmentsFor } from '../../../data/track.js';
 import { WORLDS } from '../../../data/worlds.js';
 
 const SPEEDS = [1, 4, 16];
@@ -33,10 +33,11 @@ export function train(host, app, params) {
     return nothingToTrain(host, app, record);
   }
   const world = WORLDS.find((w) => w.id === params.worldId);
-  const segments = world ? world.segments : TRAINING_TRACK;
+  const segments = segmentsFor(world?.id);
   const startX = world && params.flag ? world.flags[params.flag - 1] : 0;
   const terrain = buildTerrain(segments);
   let follow = true;
+  let viewing = null; // the saved generation being replayed
   let paused = false;
   let speed = 1;
 
@@ -70,7 +71,13 @@ export function train(host, app, params) {
   const stats = el('p', { text: 'Warming up…' });
   const graph = el('canvas', { class: 'graph', role: 'img', 'aria-label': 'Best and typical distance by generation' });
   const quip = el('p', { class: 'quip', 'aria-live': 'polite' });
-  const replays = el('select', { id: 'replay', onChange: () => show.replay(replays.value) });
+  const replays = el('select', {
+    id: 'replay',
+    onChange: () => {
+      viewing = session.record.replays.find((r) => String(r.gen) === replays.value) || null;
+      show.replay(viewing);
+    },
+  });
   view.panel.append(el('p', { text: record.design.name }), title, stats, graph, quip,
     el('label', { htmlFor: 'replay', text: 'Replay a generation’s best' }), replays);
 
@@ -88,12 +95,16 @@ export function train(host, app, params) {
     if (last) stats.textContent = `Best ${last.best.toFixed(1)} m. Typical ${last.mean.toFixed(1)} m.`;
     drawGraph(graph, now.history);
     const chosen = replays.value;
+    const where = (r) => WORLDS.find((w) => w.id === r.track)?.name;
     replays.replaceChildren(el('option', { value: '', text: 'Live' }),
-      ...[...now.replays].reverse().map((r) => el('option', { value: r.brain, text: `Generation ${r.gen} (${r.score.toFixed(1)} m)` })));
+      ...[...now.replays].reverse().map((r) => el('option', {
+        value: String(r.gen),
+        text: `Generation ${r.gen} (${r.score.toFixed(1)} m)${where(r) ? `, ${where(r)}` : ''}`,
+      })));
     replays.value = [...replays.options].some((o) => o.value === chosen) ? chosen : '';
   }
 
-  const session = createTrainingSession(app, record, { segments, x: startX, here: Boolean(world) }, {
+  const session = createTrainingSession(app, record, { segments, x: startX, track: world ? world.id : null }, {
     onGeneration: (result) => {
       show.offer(result);
       refresh();
@@ -120,8 +131,9 @@ export function train(host, app, params) {
       const [leader] = show.walkers;
       if (follow && leader) camera.follow({ x: centroid(leader.sim).x, y: -0.6 }, dt);
       drawPaper(g, camera);
-      drawTerrain(g, camera, segments, boilFrame(time));
-      if (world) world.flags.forEach((x) => drawFlag(g, camera, x, false));
+      const place = viewing ? WORLDS.find((w) => w.id === viewing.track) : world;
+      drawTerrain(g, camera, viewing ? segmentsFor(viewing.track) : segments, boilFrame(time));
+      if (place) place.flags.forEach((x) => drawFlag(g, camera, x, false));
       for (let i = show.walkers.length - 1; i >= 0; i--) {
         drawCreature(g, camera, record.design, show.walkers[i].sim, { alpha: i ? 0.22 : 1, boil: boilFrame(time), face: true });
       }

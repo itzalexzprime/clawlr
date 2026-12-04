@@ -24,7 +24,11 @@ const changeJoint = (design, index, patch) => ({
   joints: design.joints.map((j, i) => (i === index ? { ...j, ...patch } : j)),
 });
 
-export const moveJoint = (design, index, x, y) => changeJoint(design, index, place(x, y));
+export function moveJoint(design, index, x, y) {
+  const spot = place(x, y);
+  const taken = design.joints.some((j, i) => i !== index && Math.hypot(j.x - spot.x, j.y - spot.y) < SAME_SPOT);
+  return taken ? design : changeJoint(design, index, spot);
+}
 
 export const toggleClaw = (design, index) => changeJoint(design, index, {
   type: design.joints[index].type === 'claw' ? 'joint' : 'claw',
@@ -42,6 +46,19 @@ export function removeJoint(design, index) {
 }
 
 export const removeLink = (design, index) => ({ ...design, links: design.links.filter((_, i) => i !== index) });
+
+// Unsaved drawings, held while the editor is closed (the phone's back gesture).
+export function createDrafts() {
+  const kept = new Map();
+  return {
+    keep: (key, value) => { kept.set(key, value); },
+    take: (key) => {
+      const value = kept.get(key) ?? null;
+      kept.delete(key);
+      return value;
+    },
+  };
+}
 
 const joins = (l, a, b) => (l.a === a && l.b === b) || (l.a === b && l.b === a);
 
@@ -110,9 +127,23 @@ function limitErrors(design, limits) {
   ];
 }
 
+// Things the editor cannot make but an imported code can.
+function shapeErrors(design) {
+  const slack = 0.001;
+  const outside = design.joints.some((j) => Math.abs(j.x) > HALF_WIDTH + slack || j.y < -HEIGHT - slack || j.y > slack);
+  const pairs = design.links.map((l) => `${Math.min(l.a, l.b)}-${Math.max(l.a, l.b)}`);
+  return [
+    ...(outside ? ['Part of the creature is outside the drawing area.'] : []),
+    ...(new Set(pairs).size < pairs.length ? ['Two parts join the same two joints.'] : []),
+  ];
+}
+
 export function validate(design, limits) {
-  const errors = limitErrors(design, limits);
+  const errors = [...limitErrors(design, limits), ...shapeErrors(design)];
   const warnings = [];
+  const short = design.links.some((l) => l.kind === 'muscle'
+    && Math.hypot(design.joints[l.a].x - design.joints[l.b].x, design.joints[l.a].y - design.joints[l.b].y) < SAME_SPOT);
+  if (short) warnings.push('One muscle is too short to do anything.');
   if (design.joints.length < 2) errors.push('Add at least two joints.');
   else if (!design.links.some((l) => l.kind === 'muscle')) {
     errors.push('Add a muscle so it can move: pick Muscle, then two joints.');

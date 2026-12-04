@@ -11,7 +11,7 @@ import { sandbox } from './ui/screens/sandbox.js';
 import { zoo } from './ui/screens/zoo.js';
 import { flops } from './ui/screens/flops.js';
 
-const backend = window.indexedDB ? browserBackend() : memoryBackend();
+const backend = window.indexedDB ? browserBackend() : { ...memoryBackend(), persistent: false };
 const store = createStore(backend);
 const sfx = createSfx({ muted: Boolean(store.loadSettings().muted) });
 

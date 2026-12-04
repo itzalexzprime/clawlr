@@ -32,11 +32,10 @@ export function browserBackend() {
     put: (table, value) => run(table, 'readwrite', (s) => s.put(value)),
     remove: (table, id) => run(table, 'readwrite', (s) => s.delete(id)),
   };
-  let local;
   try {
-    local = window.localStorage;
+    return { db, local: window.localStorage, persistent: Boolean(window.localStorage) };
   } catch {
-    local = memoryBackend().local; // blocked storage: play without saving settings
+    // Blocked storage: play on, and say that progress is not being kept.
+    return { db, local: memoryBackend().local, persistent: false };
   }
-  return { db, local };
 }

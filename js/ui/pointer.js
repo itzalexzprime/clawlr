@@ -19,6 +19,11 @@ export function watchPointers(canvas, handlers) {
 
   const onDown = (e) => {
     if (e.button > 0) return;
+    // A new first finger means any pointer still listed lost its "up" event.
+    if (e.isPrimary && down.size) {
+      if (mode === 'drag') handlers.dragEnd?.(origin, true);
+      down.clear();
+    }
     canvas.setPointerCapture?.(e.pointerId);
     down.set(e.pointerId, at(e));
     if (down.size === 1) {

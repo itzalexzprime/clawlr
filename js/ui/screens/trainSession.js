@@ -6,9 +6,15 @@ import { genomeOf } from '../records.js';
 
 const makeWorker = () => new Worker(new URL('../../ai/worker.js', import.meta.url), { type: 'module' });
 
-export function createTrainingSession(app, start, { segments, x, here }, { onGeneration, onError }) {
+// Before training in a world, set aside the brain learned on flat ground.
+// A brain already shaped by a world never replaces that backup.
+export const beginHere = (record) => (
+  record.brain && !record.worldBrain ? { ...record, prevBrain: record.brain } : record
+);
+
+export function createTrainingSession(app, start, { segments, x, track }, { onGeneration, onError }) {
   const base = start.generation;
-  let record = here && start.brain ? { ...start, prevBrain: start.brain } : start;
+  let record = track ? beginHere(start) : start;
   let paused = false;
   let wanted = false; // a next generation is needed but we are paused
 
@@ -18,9 +24,10 @@ export function createTrainingSession(app, start, { segments, x, here }, { onGen
     record = {
       ...record,
       brain,
+      worldBrain: Boolean(track),
       generation,
       history: [...record.history, { best: result.best.score, mean: result.mean }].slice(-300),
-      replays: thinReplays([...record.replays, { gen: generation, score: result.best.score, brain }]),
+      replays: thinReplays([...record.replays, { gen: generation, score: result.best.score, brain, track, x }]),
     };
     app.save(record);
     app.count('generations');

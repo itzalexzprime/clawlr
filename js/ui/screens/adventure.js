@@ -12,7 +12,6 @@ import { limitsFor, worldOpen } from '../../game/unlocks.js';
 import { validate } from '../../editor/model.js';
 import { makeRng } from '../../ai/rng.js';
 import { centroid } from '../../physics/sim.js';
-import { DT } from '../../physics/constants.js';
 import { WORLDS } from '../../../data/worlds.js';
 
 const ABOUT = {
@@ -36,7 +35,6 @@ export function adventure(host, app, params) {
   let watcher = null;
   let recorder = null;
   let walking = false;
-  let age = 0;
   const rng = makeRng(Date.now());
   const footsteps = createFootsteps(app.sfx.play);
 
@@ -47,10 +45,10 @@ export function adventure(host, app, params) {
     app.go('train', { id: record.id, worldId: world.id, flag: Math.min(run.flag, world.flags.length - 1) });
   });
   const previous = button('Previous brain', async () => {
-    const swapped = { ...record, brain: record.prevBrain, prevBrain: record.brain };
+    const swapped = { ...record, brain: record.prevBrain, prevBrain: record.brain, worldBrain: !record.worldBrain };
     if (!(await app.save(swapped))) return;
     record = swapped;
-    start(run.flag);
+    start(run.done ? reachedStart() : run.flag);
     toast('Switched brains. Press again to switch back.');
   });
   const restart = button('From the start', () => start(0));
@@ -101,7 +99,6 @@ export function adventure(host, app, params) {
   }
   function start(flag) {
     walking = false;
-    age = 0;
     if (record) {
       run = createRun(record.design, genomeOf(record), world, { flag });
       watcher = createWatcher(run.sim);
@@ -129,15 +126,12 @@ export function adventure(host, app, params) {
   function advance() {
     if (!run || run.done) return;
     const events = run.step(walking);
-    age += DT;
     events.forEach((event) => {
       if (event.type === 'flag') arrive(event.index);
       if (event.type === 'goal') view.say(`${world.name} finished. Wander on to another world.`);
       if (event.type === 'fell' || event.type === 'stuck') {
         say(commentFor({ type: 'returned' }, record.design.name, rng));
         watcher = createWatcher(run.sim);
-        // Only the first attempt starts exactly like a flop replay does.
-        recorder = () => false;
       }
     });
     if (!walking) return;
@@ -146,7 +140,7 @@ export function adventure(host, app, params) {
     watcher.update(run.sim).forEach((event) => {
       if (event.type === 'stuck') return;
       say(commentFor(event, record.design.name, rng));
-      recorder(event, genomeOf(record), age);
+      if (run.replayable) recorder(event, genomeOf(record), run.age);
     });
   }
 

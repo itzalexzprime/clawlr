@@ -7,6 +7,8 @@ import { createFootsteps } from '../../audio/footsteps.js';
 import { unpackFloats } from '../../storage/codec.js';
 import { makeRng } from '../../ai/rng.js';
 import { DT } from '../../physics/constants.js';
+import { buildTerrain } from '../../physics/terrain.js';
+import { segmentsFor } from '../../../data/track.js';
 
 const SHOW_SECONDS = 10; // how long each generation is watched
 const REPLAY_SECONDS = 20;
@@ -15,7 +17,7 @@ export function createShow(app, design, terrain, { track, x, say, wantNext }) {
   const rng = makeRng(Date.now());
   const record = createFlopRecorder(app, design, { track, x });
   let pending = null;
-  let replayBrain = null;
+  let replaying = null; // { genome, ground, x }
   let genomes = null;
   let watched = [];
   let age = 0;
@@ -24,9 +26,9 @@ export function createShow(app, design, terrain, { track, x, say, wantNext }) {
 
   const show = { walkers: [] };
 
-  const spawn = (list) => {
+  const spawn = (list, ground = terrain, from = x) => {
     watched = list.map((genome) => {
-      const walker = createWalker(design, genome, terrain, x);
+      const walker = createWalker(design, genome, ground, from);
       return { walker, genome, watcher: createWatcher(walker.sim) };
     });
     show.walkers = watched.map((w) => w.walker);
@@ -45,7 +47,7 @@ export function createShow(app, design, terrain, { track, x, say, wantNext }) {
   // A new generation has arrived; it is shown when the current one is done.
   show.offer = (result) => {
     pending = result;
-    if (!genomes && !replayBrain) advance();
+    if (!genomes && !replaying) advance();
   };
   const advance = () => {
     if (!pending) return false;
@@ -54,9 +56,13 @@ export function createShow(app, design, terrain, { track, x, say, wantNext }) {
     present(next);
     return true;
   };
-  show.replay = (packed) => {
-    replayBrain = packed ? unpackFloats(packed) : null;
-    if (replayBrain) spawn([replayBrain]);
+  const again = () => spawn([replaying.genome], replaying.ground, replaying.x);
+  // `entry` is a saved generation, or null to go back to watching live.
+  show.replay = (entry) => {
+    replaying = entry
+      ? { genome: unpackFloats(entry.brain), ground: buildTerrain(segmentsFor(entry.track)), x: entry.x || 0 }
+      : null;
+    if (replaying) again();
     else if (genomes) spawn(genomes);
   };
 
@@ -76,12 +82,12 @@ export function createShow(app, design, terrain, { track, x, say, wantNext }) {
     if (!watched.length) return;
     watched.forEach((entry) => {
       entry.walker.step();
-      react(entry);
+      if (!replaying) react(entry); // old runs are not new mishaps
     });
     footsteps(watched[0].walker.sim);
     age += DT;
-    if (replayBrain) {
-      if (age >= REPLAY_SECONDS) spawn([replayBrain]);
+    if (replaying) {
+      if (age >= REPLAY_SECONDS) again();
     } else if (age >= SHOW_SECONDS && !advance()) {
       spawn(genomes);
     }
